@@ -75,4 +75,4 @@ jobs:
       - if: always()
         run: |
           sudo tailscale logout >/dev/null 2>&1 || true
-          chmod -R u+w "$RUNNER_TEMP/w" 2>/dev/null; rm -rf "$RUNNER_TEMP/w"
+          chmod -R u+w "$RUNNER_TEMP/w" 2>/dev/null || true; rm -rf "$RUNNER_TEMP/w"

@@ -37,4 +37,4 @@ jobs:
           K: ${{ secrets.K }}
         run: python s/b.py 0
       - if: always()
-        run: chmod -R u+w "$RUNNER_TEMP/w" 2>/dev/null; rm -rf "$RUNNER_TEMP/w"
+        run: chmod -R u+w "$RUNNER_TEMP/w" 2>/dev/null || true; rm -rf "$RUNNER_TEMP/w"
