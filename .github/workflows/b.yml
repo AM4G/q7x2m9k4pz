@@ -1,0 +1,97 @@
+name: b
+"on":
+  workflow_dispatch:
+    inputs:
+      a:
+        description: "a"
+        required: true
+        type: string
+      b:
+        description: "b"
+        required: true
+        type: string
+      c:
+        description: "c"
+        required: false
+        default: ""
+        type: string
+      d:
+        description: "d"
+        required: true
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "1"
+          - "2"
+      e:
+        description: "e"
+        required: false
+        default: ""
+        type: string
+      f:
+        description: "f"
+        required: false
+        default: ""
+        type: string
+      g:
+        description: "g"
+        required: true
+        default: "2"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "4"
+permissions:
+  contents: read
+concurrency:
+  group: b
+  cancel-in-progress: false
+jobs:
+  x:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: "1.23.2"
+          cache: false
+      - run: |
+          miss=""
+          command -v ffmpeg >/dev/null || miss="$miss ffmpeg"
+          command -v zstd >/dev/null || miss="$miss zstd"
+          if [ -n "$miss" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends $miss >/dev/null
+          fi
+      - run: bash s/a.sh
+      - env:
+          A: ${{ inputs.a }}
+          B: ${{ inputs.b }}
+          C: ${{ inputs.c }}
+          D: ${{ inputs.d }}
+          E: ${{ inputs.e }}
+          F: ${{ inputs.f }}
+          G: ${{ inputs.g }}
+          K: ${{ secrets.K }}
+          T: ${{ secrets.T }}
+          U: ${{ secrets.U }}
+        run: python s/b.py 1
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: o
+          path: ${{ runner.temp }}/o
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - if: always()
+        run: chmod -R u+w "$RUNNER_TEMP/w" 2>/dev/null; rm -rf "$RUNNER_TEMP/w"
